@@ -50,7 +50,6 @@ input,select,textarea{width:100%;padding:10px;margin:6px 0 12px;border-radius:8p
 .order-item{border:1px solid var(--border);padding:12px;border-radius:10px;margin-bottom:10px;font-size:13px}
 .waybill{background:#fff;color:#000;padding:20px;border:2px solid #000;max-width:400px;margin:auto;font-family:monospace}
 .waybill h2{border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px;display:flex;justify-content:space-between}
-.barcode{height:45px;background:repeating-linear-gradient(90deg,#000 0px,#000 3px,#fff 3px,#fff 6px,#000 6px,#000 7px,#fff 7px,#fff 11px);margin:12px 0}
 @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:fixed;inset:0;background:#fff}}
 footer{text-align:center;padding:20px;color:var(--muted);font-size:12px;border-top:1px solid var(--border);margin-top:30px}
 </style>
@@ -86,7 +85,7 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px;border-t
     <button class="cat-btn" onclick="setCat('بنطلون',this)">بنطلون</button>
     <button class="cat-btn" onclick="setCat('ترينج',this)">ترينج</button>
   </div>
-  <div class="grid" id="productsGrid">جاري التحميل...</div>
+  <div class="grid" id="productsGrid">جاري تحميل المنتجات...</div>
 </div>
 
 <button class="btn-accent float-switch" id="genderSwitch" onclick="toggleGender()">👗 التبديل لقسم البناتي</button>
@@ -264,8 +263,8 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px;border-t
           <option value="Aramex">أرامكس (Aramex)</option>
           <option value="R2S">R2S</option>
         </select>
-        <input type="text" id="shipApiKey" placeholder="ضع هنا API Key / PIN الخاص بشركة الشحن">
-        <input type="text" id="shipAccountId" placeholder="رقم حساب التاجر (Account ID)">
+        <input type="text" id="shipApiKey" placeholder="API Key / PIN الخاص بشركة الشحن">
+        <input type="text" id="shipAccountId" placeholder="رقم الحساب (اختياري)">
         <button class="btn-accent" onclick="saveSettings()">💾 حفظ إعدادات الشحن</button>
       </div>
       <h4>أسعار شحن المحافظات:</h4>
@@ -280,10 +279,10 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px;border-t
       <label>خصم عام على كل المنتجات (%):</label><input type="number" id="setGlobalDisc">
       <label>الحد الأدنى للشحن المجاني (ج.م):</label><input type="number" id="setFreeShip">
       <div style="display:flex;gap:8px">
-        <div><label>سعر الهودي السادة:</label><input type="number" id="setHoodiePrice"></div>
-        <div><label>سعر التيشيرت السادة:</label><input type="number" id="setTeePrice"></div>
+        <div style="flex:1"><label>سعر الهودي السادة:</label><input type="number" id="setHoodiePrice"></div>
+        <div style="flex:1"><label>سعر التيشيرت السادة:</label><input type="number" id="setTeePrice"></div>
       </div>
-      <button class="btn-accent" style="width:100%;margin-top:10px" onclick="saveSettings()">💾 حفظ الإعدادات المالية</button>
+      <button class="btn-accent" style="width:100%" onclick="saveSettings()">💾 حفظ الإعدادات المالية</button>
     </div>
 
     <div id="tabSocial" class="tab-content">
@@ -305,7 +304,6 @@ footer{text-align:center;padding:20px;color:var(--muted);font-size:12px;border-t
   </div>
 </div>
 
-<!-- بوليصة الشحن -->
 <div class="modal" id="waybillModal">
   <div class="modal-box" style="background:#fff;color:#000">
     <button class="close-btn" onclick="closeModal('waybillModal')">✕</button>
@@ -534,6 +532,7 @@ async function submitOrder(){
   closeModal('cartModal');
 }
 
+// استوديو الطباعة
 function setSide(s){
   studioData.side=s;
   document.getElementById('sideFrontBtn').className=s==='front'?'btn-accent':'btn-outline';
@@ -599,6 +598,7 @@ async function trackOrder(){
   document.getElementById('trackResult').innerHTML=f?`<div class="order-item"><strong>العميل:</strong> ${f.customer_name}<br><strong>حالة الشحنة:</strong> <span style="color:var(--accent);font-size:15px">${f.status}</span><br><strong>الإجمالي:</strong> ${f.total_price} ج.م</div>`:'لم يتم العثور على طلب بهذا الرقم.';
 }
 
+// لوحة التحكم
 let taps=0,tapTimer;
 document.getElementById('logoTap').onclick=()=>{
   taps++;clearTimeout(tapTimer);
@@ -661,7 +661,7 @@ async function loadAdmin(){
         <button class="btn-accent" onclick="shipAndPrint('${o.id}')">🖨️ بوليصة الشحن</button>
       </div>
     </div>`;
-  }).join(''):'لا توجد طلبات مسجلة بعد.';
+  }).join(''):'<p style="color:var(--muted)">لا توجد طلبات مسجلة بعد.</p>';
 
   renderAudienceReport();
   document.getElementById('adminProductsList').innerHTML=products.map(p=>`<div style="display:flex;justify-content:space-between;padding:6px;border-bottom:1px solid var(--border)"><span>${p.name} (${p.price} ج.م)</span><button style="background:#ef4444;color:#fff" onclick="delProduct('${p.id}')">حذف</button></div>`).join('');
@@ -697,7 +697,7 @@ function renderAudienceReport(){
   const topKey=obj=>Object.keys(obj).sort((a,b)=>obj[b]-obj[a])[0]||'لا يوجد';
   box.innerHTML=`
     <div class="order-item" style="border-color:var(--accent)">
-      <h4 style="color:var(--accent);margin-bottom:6px">🎯 ملخص الاستهداف الإعلاني الفعلي:</h4>
+      <h4 style="color:var(--accent)">🎯 ملخص الاستهداف الإعلاني الفعلي:</h4>
       <p>• الفئة العمرية الأكثر شراءً: <strong>${topKey(ages)}</strong></p>
       <p>• المحافظة الأكثر طلباً: <strong>${topKey(govs)}</strong></p>
       <p>• وقت الذروة والشراء: <strong>${topKey(hours)}</strong></p>
@@ -720,7 +720,6 @@ async function shipAndPrint(id){
       <p><strong>المستلم:</strong> ${o.customer_name}</p>
       <p><strong>الهاتف:</strong> ${o.phone}</p>
       <p><strong>العنوان:</strong> ${cleanAddr}</p>
-      <div class="barcode"></div>
       <p style="font-size:16px"><strong>المبلغ المطلوب تحصيله: ${o.total_price} ج.م</strong></p>
       <p style="text-align:center;font-size:11px">يُسمح بالمعاينة قبل الاستلام — مصانع JOKES</p>
     </div>`;
@@ -767,7 +766,7 @@ function renderCoupons(){
     let pct=typeof item==='object'?item.pct:item;
     let lbl=(typeof item==='object'&&item.type==='once')?'(مرة واحدة)':'(متعدد)';
     return `<div class="order-item" style="display:flex;justify-content:space-between;align-items:center"><span><strong>${c}</strong> — خصم ${pct}% ${lbl}</span><button style="background:#ef4444;color:#fff" onclick="delete cfg.coupons['${c}'];syncCloudSettings(false);renderCoupons()">حذف</button></div>`;
-  }).join(''):'لا توجد أكواد خصم نشطة حالياً.';
+  }).join(''):'<p style="color:var(--muted)">لا توجد أكواد خصم نشطة حالياً.</p>';
 }
 async function saveSettings(){
   cfg.vf=document.getElementById('setVf').value;
@@ -797,7 +796,7 @@ function renderSocials(){
   if(cfg.ig)h+=`<a href="${cfg.ig}" target="_blank" style="color:var(--accent)">إنستجرام</a>`;
   if(cfg.tt)h+=`<a href="${cfg.tt}" target="_blank" style="color:var(--accent)">تيك توك</a>`;
   document.getElementById('socialLinks').innerHTML=h;
-  document.getElementById('reviewsList').innerHTML='لا توجد تقييمات مضافة بعد.';
+  document.getElementById('reviewsList').innerHTML='<p style="color:var(--muted)">لا توجد تقييمات مضافة بعد.</p>';
 }
 function encodeImg(inp,target){
   let f=inp.files[0];if(!f)return;
