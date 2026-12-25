@@ -279,6 +279,7 @@ footer{text-align:center;padding:24px 14px;margin-top:24px;border-top:1px solid 
 const SB_URL = "https://lwphhzsxtkawgzcwkfny.supabase.co";
 const SB_KEY = "sb_publishable_2GPSzsnmbGPj3NrOBVfniQ_SI5_0Hxv";
 const HEADERS = {"apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json", "Prefer": "return=representation"};
+const ADMIN_PASS = "JOKES_16420009";
 
 const GOV_DATA = {
   "بني سويف": {price: 45, centers: ["بني سويف", "الواسطى", "ناصر", "إهناسيا", "ببا", "سمسطا", "الفشن"]},
@@ -599,7 +600,7 @@ document.getElementById('logoBtn').onclick = () => {
 };
 
 document.getElementById('adminLoginBtn').onclick = async () => {
-  if(document.getElementById('adminPass').value === '1234'){
+  if(document.getElementById('adminPass').value === ADMIN_PASS){
     document.getElementById('adminLoginBox').style.display = 'none';
     document.getElementById('adminPanel').style.display = 'block';
     loadAdminData();
